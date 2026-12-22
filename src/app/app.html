@@ -1,44 +1,25 @@
-<a class="skip-link" href="#about">Skip to content</a>
+<div class="progress" [style.transform]="'scaleX(' + progress() + ')'" aria-hidden="true"></div>
 
-<header class="nav-wrap" [class.scrolled]="scrolled()">
-  <nav class="nav" aria-label="Main">
-    <a class="brand" href="#top" (click)="menuOpen.set(false)">
-      <span class="brand-mark" aria-hidden="true">GK</span>
-      <span class="brand-name">{{ name }}</span>
-    </a>
+<header class="bar">
+  <a class="logo" href="#top" aria-label="Back to top">GK<span>.</span></a>
 
-    <ul class="links" [class.open]="menuOpen()" id="nav-links">
-      @for (item of nav; track item.id) {
-        <li>
-          <a [href]="'#' + item.id" [class.active]="active() === item.id"
-             [attr.aria-current]="active() === item.id ? 'true' : null"
-             (click)="menuOpen.set(false)">{{ item.label }}</a>
-        </li>
-      }
-    </ul>
-
-    <div class="nav-actions">
-      <button type="button" class="icon-btn" (click)="theme.toggle()"
-              [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
-        <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" />
-      </button>
-      <a class="btn btn-primary btn-sm contact-btn" href="#contact" (click)="menuOpen.set(false)">Contact</a>
-      <button type="button" class="icon-btn menu-btn" (click)="menuOpen.set(!menuOpen())"
-              [attr.aria-expanded]="menuOpen()" aria-controls="nav-links"
-              [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'">
-        <app-icon [name]="menuOpen() ? 'x' : 'menu'" />
-      </button>
-    </div>
+  <nav aria-label="Sections">
+    @for (item of nav; track item.id) {
+      <a [href]="'#' + item.id" [class.on]="active() === item.id"
+         [attr.aria-current]="active() === item.id ? 'true' : null">{{ item.label }}</a>
+    }
   </nav>
-</header>
 
-<div class="bg-grid" aria-hidden="true"></div>
+  <a class="hire" href="#contact">Contact</a>
+</header>
 
 <main>
   <app-hero />
+  <app-about />
   <app-experience />
   <app-work />
-  <app-skills />
   <app-certificates />
   <app-contact />
 </main>
+
+<div class="grain" aria-hidden="true"></div>

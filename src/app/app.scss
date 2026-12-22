@@ -1,134 +1,89 @@
-.skip-link {
-  position: fixed;
-  left: 1rem;
-  top: -4rem;
-  z-index: 100;
-  padding: 0.6rem 1rem;
-  border-radius: 0.6rem;
-  background: var(--accent);
-  color: #fff;
-
-  &:focus { top: 1rem; }
-}
-
-.nav-wrap {
+.progress {
   position: fixed;
   inset: 0 0 auto;
-  z-index: 50;
-  padding: 0.9rem 1rem;
-  transition: padding 0.3s var(--ease);
-
-  &.scrolled { padding-top: 0.6rem; }
+  height: 3px;
+  z-index: 60;
+  background: var(--lime);
+  transform-origin: left;
 }
 
-.nav {
-  position: relative;
+.bar {
+  position: fixed;
+  inset: 1rem var(--gutter) auto;
+  z-index: 50;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 1rem;
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 0.5rem 0.5rem 0.5rem 1rem;
-  border: 1px solid transparent;
-  border-radius: 1rem;
-  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  pointer-events: none;
+  animation: drop 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
 
-  .scrolled & {
-    background: color-mix(in oklab, var(--bg) 72%, transparent);
-    border-color: var(--border);
-    backdrop-filter: blur(16px) saturate(1.4);
-    box-shadow: var(--shadow-sm);
-  }
+  > * { pointer-events: auto; }
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
+@keyframes drop { from { transform: translateY(-150%); opacity: 0; } }
 
-.brand-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.6rem;
-  font-size: 0.75rem;
-  font-family: var(--font-mono);
+.logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: -0.04em;
+  mix-blend-mode: difference;
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-3));
+
+  span { color: var(--lime); }
 }
 
-.links {
+nav {
   display: flex;
   gap: 0.25rem;
-  list-style: none;
-  margin: 0 auto;
-  padding: 0;
+  padding: 0.35rem;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--bg) 70%, transparent);
+  backdrop-filter: blur(14px);
 
   a {
-    display: block;
-    padding: 0.45rem 0.8rem;
-    border-radius: 0.6rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 99px;
+    font-size: 0.85rem;
     color: var(--muted);
-    font-size: 0.9rem;
-    transition: color 0.2s, background 0.2s;
+    transition: color 0.25s, background 0.35s;
 
     &:hover { color: var(--text); }
-
-    &.active {
-      color: var(--text);
-      background: var(--surface-2);
-    }
+    &.on { background: var(--text); color: var(--bg); }
   }
 }
 
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+.hire {
+  padding: 0.6rem 1.1rem;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--lime);
+  color: #0a0a0a;
+  transition: transform 0.3s;
+
+  &:hover { transform: scale(1.06); }
 }
 
-.menu-btn { display: none; }
-
-@media (max-width: 860px) {
-  .brand-name { display: none; }
-  .menu-btn { display: inline-grid; }
-  .nav-actions { margin-left: auto; }
-
-  .links {
-    position: absolute;
-    top: calc(100% + 0.5rem);
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    padding: 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    background: var(--surface);
-    box-shadow: var(--shadow-lg);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-6px);
-    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
-
-    &.open { opacity: 1; visibility: visible; transform: none; }
-
-    a { padding: 0.8rem 1rem; font-size: 1rem; }
-  }
+@media (max-width: 760px) {
+  nav { display: none; }
 }
 
-.bg-grid {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 900px;
-  z-index: -1;
+/* Subtle film grain over everything. */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 70;
   pointer-events: none;
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1s steps(4) infinite;
+}
+
+@keyframes grain {
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-1%, 3%); }
 }

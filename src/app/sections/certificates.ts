@@ -1,219 +1,137 @@
 import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
-import { Certificate, certificates, community } from '../data/profile';
-import { Icon } from '../ui/icon';
+import { Certificate, certificates } from '../data/profile';
 import { Reveal } from '../ui/reveal';
 
 @Component({
   selector: 'app-certificates',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon, Reveal],
+  imports: [Reveal],
   template: `
-    <section class="section container" id="certificates" aria-labelledby="cert-title">
-      <header class="section-head" appReveal>
-        <p class="eyebrow">05 · Certificates & community</p>
-        <h2 id="cert-title">Always learning, never solo.</h2>
-      </header>
+    <section class="section" id="certificates" aria-labelledby="cert-title">
+      <h2 class="section-title wrap" id="cert-title" appReveal><span>03</span>Certificates</h2>
 
-      <ul class="certs">
-        @for (cert of certs; track cert.title; let i = $index) {
-          <li [appReveal]="(i % 3) * 60">
-            <button type="button" class="card cert" (click)="open(cert)" [disabled]="!cert.image">
-              <span class="cert-icon"><app-icon name="award" /></span>
-              <span class="cert-text">
-                <strong>{{ cert.title }}</strong>
-                <span>{{ cert.issuer }} · <span class="mono">{{ cert.year }}</span></span>
-              </span>
-              @if (cert.image) {
-                <span class="cert-view"><app-icon name="expand" /><span class="sr-only">View certificate</span></span>
+      <div class="strip" appReveal>
+        <div class="belt">
+          @for (copy of [0, 1]; track copy) {
+            <ul [attr.aria-hidden]="copy === 1">
+              @for (c of certs; track c.title) {
+                <li>
+                  <button type="button" (click)="open(c)" [attr.tabindex]="copy === 1 ? -1 : null">
+                    <img [src]="c.image" alt="" loading="lazy" />
+                    <span class="meta"><strong>{{ c.title }}</strong><em>{{ c.issuer }} · {{ c.year }}</em></span>
+                  </button>
+                </li>
               }
-            </button>
-          </li>
-        }
-      </ul>
-
-      <div class="community" appReveal>
-        <p class="community-title">Student life at INSAT</p>
-        <ul>
-          @for (c of clubs; track c.name) {
-            <li>
-              <img [src]="c.logo" [alt]="c.name + ' logo'" />
-              <span>
-                <strong>{{ c.name }}</strong>
-                <em>{{ c.description }}</em>
-              </span>
-            </li>
+            </ul>
           }
-        </ul>
+        </div>
       </div>
     </section>
 
-    <dialog #dialog class="viewer" (click)="onBackdrop($event)" (close)="selected.set(null)" aria-labelledby="viewer-title">
-      @if (selected(); as cert) {
+    <dialog #dialog (click)="onBackdrop($event)" (close)="selected.set(null)" aria-labelledby="viewer-title">
+      @if (selected(); as c) {
         <header>
-          <div>
-            <h3 id="viewer-title">{{ cert.title }}</h3>
-            <p>{{ cert.issuer }} · {{ cert.year }}</p>
-          </div>
-          <button type="button" class="icon-btn" (click)="dialog.close()" aria-label="Close">
-            <app-icon name="x" />
-          </button>
+          <h3 id="viewer-title">{{ c.title }} <em>{{ c.issuer }} · {{ c.year }}</em></h3>
+          <button type="button" (click)="dialog.close()" aria-label="Close">✕</button>
         </header>
-        <img [src]="cert.image" [alt]="'Certificate: ' + cert.title" />
+        <img [src]="c.image" [alt]="'Certificate: ' + c.title" />
       }
     </dialog>
   `,
   styles: `
-    .certs {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-      gap: 0.75rem;
+    .strip {
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     }
 
-    .cert {
+    .belt {
+      display: flex;
+      width: max-content;
+      animation: belt 60s linear infinite;
+      &:hover, &:focus-within { animation-play-state: paused; }
+    }
+
+    @keyframes belt { to { transform: translateX(-50%); } }
+
+    ul { display: flex; gap: 1.25rem; padding: 1rem 1.25rem 1rem 0; margin: 0; list-style: none; }
+
+    button {
+      position: relative;
+      display: block;
+      width: 15rem;
+      height: 19rem;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      background: var(--surface-2);
+      cursor: zoom-in;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      transition: transform 0.45s var(--ease), border-color 0.3s;
+
+      &:hover, &:focus-visible { transform: translateY(-10px) rotate(-2deg); border-color: var(--lime); }
+      &:hover img { transform: scale(1.06); filter: none; }
+    }
+
+    img {
       width: 100%;
       height: 100%;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      padding: 1rem 1.1rem;
-      text-align: left;
-      font: inherit;
-      color: inherit;
-      cursor: pointer;
-      transition: border-color 0.25s, transform 0.25s var(--ease);
-
-      &:hover:not(:disabled) { border-color: color-mix(in oklab, var(--accent) 50%, var(--border)); transform: translateY(-2px); }
-      &:hover .cert-view { opacity: 1; }
-      &:disabled { cursor: default; }
+      object-fit: cover;
+      filter: grayscale(0.7) brightness(0.8);
+      transition: transform 0.6s var(--ease), filter 0.4s;
     }
 
-    .cert-icon {
-      display: inline-grid;
-      place-items: center;
-      flex: none;
-      width: 2.4rem;
-      height: 2.4rem;
-      border-radius: 0.7rem;
-      background: color-mix(in oklab, var(--amber) 14%, transparent);
-      color: var(--amber);
+    .meta {
+      position: absolute;
+      inset: auto 0 0;
+      display: grid;
+      padding: 2.5rem 1rem 1rem;
+      background: linear-gradient(transparent, rgb(0 0 0 / 0.85));
+      color: #fff;
+
+      strong { font-size: 0.95rem; line-height: 1.25; }
+      em { font-style: normal; font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.7; margin-top: 0.25rem; }
     }
 
-    .cert-text {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-      min-width: 0;
-
-      strong { font-weight: 550; font-size: 0.95rem; line-height: 1.35; }
-      > span { color: var(--muted); font-size: 0.82rem; }
-    }
-
-    .mono { font-family: var(--font-mono); }
-
-    .cert-view { margin-left: auto; color: var(--muted); opacity: 0.4; transition: opacity 0.2s; }
-
-    .community {
-      margin-top: 3rem;
-      padding-top: 2rem;
-      border-top: 1px solid var(--border);
-
-      ul {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 1rem;
-      }
-
-      li { display: flex; align-items: center; gap: 0.85rem; }
-
-      img {
-        width: 3.25rem;
-        height: 3.25rem;
-        object-fit: contain;
-        border-radius: 0.8rem;
-        background: #fff;
-        padding: 0.3rem;
-        border: 1px solid var(--border);
-        flex: none;
-      }
-
-      strong { display: block; font-size: 0.92rem; }
-      em { font-style: normal; color: var(--muted); font-size: 0.82rem; }
-    }
-
-    .community-title {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin: 0 0 1.25rem;
-    }
-
-    .viewer {
-      width: min(92vw, 760px);
+    dialog {
+      width: min(92vw, 720px);
       max-height: 92vh;
       padding: 0;
       border: 1px solid var(--border);
       border-radius: 1.25rem;
       background: var(--surface);
       color: var(--text);
-      box-shadow: var(--shadow-lg);
 
-      &::backdrop { background: rgb(0 0 0 / 0.6); backdrop-filter: blur(6px); }
+      &::backdrop { background: rgb(0 0 0 / 0.75); backdrop-filter: blur(8px); }
+      &[open] { animation: zoom 0.35s var(--ease); }
 
-      &[open] { animation: pop 0.25s var(--ease); }
-
-      header {
-        display: flex;
-        justify-content: space-between;
-        align-items: start;
-        gap: 1rem;
-        padding: 1.1rem 1.25rem;
-        border-bottom: 1px solid var(--border);
-      }
-
-      h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
-      p { margin: 0; color: var(--muted); font-size: 0.88rem; }
-
-      img {
-        display: block;
-        width: 100%;
-        max-height: calc(92vh - 6rem);
-        object-fit: contain;
-        background: var(--surface-2);
-      }
+      header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; }
+      h3 { margin: 0; font-size: 1rem; em { display: block; font-style: normal; font-weight: 400; color: var(--muted); font-size: 0.85rem; } }
+      header button { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+      header button:hover { transform: rotate(90deg); }
+      > img { display: block; width: 100%; max-height: calc(92vh - 5rem); object-fit: contain; filter: none; }
     }
 
-    @keyframes pop { from { opacity: 0; transform: scale(0.97) translateY(6px); } }
+    @keyframes zoom { from { opacity: 0; transform: scale(0.92); } }
 
-    @media (max-width: 900px) {
-      .community ul { grid-template-columns: 1fr 1fr; }
-    }
-
-    @media (max-width: 520px) {
-      .community ul { grid-template-columns: 1fr; }
+    @media (prefers-reduced-motion: reduce) {
+      .strip { overflow-x: auto; }
     }
   `,
 })
 export class Certificates {
   protected readonly certs = certificates;
-  protected readonly clubs = community;
   protected readonly selected = signal<Certificate | null>(null);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
-  protected open(cert: Certificate): void {
-    this.selected.set(cert);
+  protected open(c: Certificate): void {
+    this.selected.set(c);
     this.dialog().nativeElement.showModal();
   }
 
-  /** Clicking the dimmed backdrop (the dialog element itself) closes it. */
-  protected onBackdrop(event: MouseEvent): void {
-    if (event.target === this.dialog().nativeElement) this.dialog().nativeElement.close();
+  protected onBackdrop(e: MouseEvent): void {
+    if (e.target === this.dialog().nativeElement) this.dialog().nativeElement.close();
   }
 }

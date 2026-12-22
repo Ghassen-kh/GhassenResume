@@ -1,188 +1,106 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { experience, profile } from '../data/profile';
-import { Icon } from '../ui/icon';
+import { experience } from '../data/profile';
 import { Reveal } from '../ui/reveal';
 
 @Component({
   selector: 'app-experience',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon, Reveal],
+  imports: [Reveal],
   template: `
-    <section class="section container about" id="about" aria-labelledby="about-title">
-      <header class="section-head" appReveal>
-        <p class="eyebrow">01 · About</p>
-        <h2 id="about-title">Product engineer at heart, platform builder by trade.</h2>
-      </header>
-      <div class="about-body">
-        @for (para of about; track $index) {
-          <p [appReveal]="$index * 80">{{ para }}</p>
-        }
-      </div>
-    </section>
+    <section class="wrap section" id="experience" aria-labelledby="exp-title">
+      <h2 class="section-title" id="exp-title" appReveal><span>01</span>Experience</h2>
 
-    <section class="section container" id="experience" aria-labelledby="exp-title">
-      <header class="section-head" appReveal>
-        <p class="eyebrow">02 · Experience</p>
-        <h2 id="exp-title">Where I've been building.</h2>
-      </header>
-
-      <ol class="timeline">
-        @for (role of roles; track role.company) {
-          <li class="role" appReveal>
-            <div class="role-meta">
-              <span class="dates">{{ role.start }} — {{ role.end }}</span>
-              <span class="where"><app-icon name="pin" /> {{ role.location }}</span>
+      <ol class="rows">
+        @for (role of roles; track role.company; let i = $index) {
+          <li class="row" [appReveal]="i * 90">
+            <span class="period">{{ role.period }}</span>
+            <div class="main">
+              <h3>{{ role.company }}</h3>
+              <p class="title">{{ role.title }}</p>
             </div>
-
-            <div class="role-body">
-              <span class="dot" [class.live]="role.end === 'Present'" aria-hidden="true"></span>
-              <h3>{{ role.title }}</h3>
-              <p class="company"><app-icon name="briefcase" /> {{ role.company }}</p>
-              @if (role.summary) {
-                <p class="summary">{{ role.summary }}</p>
-              }
-              @if (role.points) {
-                <ul class="points">
-                  @for (point of role.points; track point) {
-                    <li>{{ point }}</li>
-                  }
-                </ul>
-              }
-              @if (role.projects) {
-                <div class="projects">
-                  @for (project of role.projects; track project.name) {
-                    <article class="card project">
-                      <h4>{{ project.name }}</h4>
-                      <p class="summary">{{ project.summary }}</p>
-                      @for (h of project.highlights; track h.title) {
-                        <p class="hl-title">{{ h.title }}</p>
-                        <ul class="points">
-                          @for (point of h.points; track point) {
-                            <li>{{ point }}</li>
-                          }
-                        </ul>
-                      }
-                    </article>
-                  }
-                </div>
-              }
-            </div>
+            <ul class="points">
+              @for (pt of role.points; track pt) { <li>{{ pt }}</li> }
+            </ul>
           </li>
         }
       </ol>
     </section>
   `,
   styles: `
-    .about {
+    .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+
+    .row {
+      position: relative;
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: clamp(1.5rem, 5vw, 4rem);
-      align-items: start;
-
-      .section-head { margin-bottom: 0; position: sticky; top: 6rem; }
-    }
-
-    .about-body p {
-      font-size: 1.1rem;
-      color: var(--muted);
-      margin: 0 0 1.2rem;
-      text-wrap: pretty;
-
-      &:first-child { color: var(--text); font-size: 1.25rem; }
-    }
-
-    .timeline {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .role {
-      display: grid;
-      grid-template-columns: 11rem 1fr;
+      grid-template-columns: 9rem 1fr 1.1fr;
       gap: 2rem;
+      align-items: start;
+      padding: 2.25rem 0;
+      border-bottom: 1px solid var(--border);
+      isolation: isolate;
 
-      & + .role .role-body { padding-top: 0; }
+      /* Lime wipe sweeps in on hover. */
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0 -1.5rem;
+        z-index: -1;
+        background: var(--lime);
+        border-radius: 1rem;
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform 0.5s var(--ease);
+      }
+
+      &:hover::before { transform: scaleY(1); }
+      &:hover, &:hover .title, &:hover .period, &:hover .points li { color: #0a0a0a; }
+      &:hover .points li { border-color: rgb(0 0 0 / 0.2); }
+      &:hover h3 { transform: translateX(0.5rem); }
     }
 
-    .role-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      padding-top: 0.2rem;
+    .period {
+      font-family: var(--font-mono);
       font-size: 0.85rem;
       color: var(--muted);
-
-      .dates { font-family: var(--font-mono); color: var(--text); }
-      .where { display: inline-flex; gap: 0.35rem; align-items: center; }
+      padding-top: 0.6rem;
+      transition: color 0.3s;
     }
 
-    .role-body {
-      position: relative;
-      padding: 0 0 3.5rem 2rem;
-      border-left: 1px solid var(--border);
+    h3 {
+      margin: 0 0 0.35rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 4vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      transition: transform 0.4s var(--ease);
     }
 
-    .dot {
-      position: absolute;
-      left: -6px;
-      top: 0.45rem;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--bg);
-      border: 2px solid var(--border-strong);
-
-      &.live { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 22%, transparent); }
-    }
-
-    h3 { font-size: 1.3rem; margin: 0 0 0.4rem; letter-spacing: -0.015em; }
-
-    .company {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      margin: 0 0 1rem;
-      color: var(--accent);
-      font-weight: 500;
-    }
-
-    .summary { color: var(--muted); margin: 0 0 0.75rem; }
+    .title { margin: 0; color: var(--muted); transition: color 0.3s; }
 
     .points {
-      margin: 0 0 0.5rem;
-      padding-left: 1.1rem;
-      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      list-style: none;
+      margin: 0;
+      padding: 0.4rem 0 0;
 
-      li { margin-bottom: 0.35rem; }
-      li::marker { color: var(--accent); }
+      li {
+        padding: 0.4rem 0.8rem;
+        border-radius: 99px;
+        border: 1px solid var(--border);
+        font-size: 0.85rem;
+        transition: color 0.3s, border-color 0.3s;
+      }
     }
 
-    .projects { display: grid; gap: 1rem; margin-top: 1.25rem; }
-
-    .project {
-      padding: 1.4rem 1.5rem;
-
-      h4 { margin: 0 0 0.5rem; font-size: 1.05rem; }
-    }
-
-    .hl-title {
-      margin: 0.9rem 0 0.35rem;
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    @media (max-width: 800px) {
-      .about { grid-template-columns: 1fr; .section-head { position: static; } }
-      .role { grid-template-columns: 1fr; gap: 0.75rem; }
-      .role-meta { flex-direction: row; flex-wrap: wrap; gap: 1rem; padding-left: 2rem; }
+    @media (max-width: 860px) {
+      .row { grid-template-columns: 1fr; gap: 0.75rem; }
+      .period { padding-top: 0; }
     }
   `,
 })
 export class Experience {
-  protected readonly about = profile.about;
   protected readonly roles = experience;
 }
