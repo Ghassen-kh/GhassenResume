@@ -1,27 +1,25 @@
-# GhassenResume
+# Ghassen Khalouaoui · Resume site
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 11.0.0.
+Personal resume site, live at **https://ghassen-kh.github.io/GhassenResume/**.
 
-## Development server
+Built with Angular 22 (standalone components, signals, zoneless change detection) and plain SCSS: no UI library, no icon font.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Editing the content
 
-## Code scaffolding
+Everything shown on the page lives in [`src/app/data/profile.ts`](src/app/data/profile.ts):
+experience, selected work, skills, languages, certificates and links. Components only render that data.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Images (portrait, certificate scans, club logos) are in `public/assets/`.
 
-## Build
+## Develop
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+```bash
+npm install
+npm start          # http://localhost:4200
+```
 
-## Running unit tests
+## Deploy to GitHub Pages
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+```bash
+npm run deploy:gh  # builds with base href /GhassenResume/ and pushes dist to the gh-pages branch
+```
