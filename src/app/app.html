@@ -1,25 +1,26 @@
-<div class="progress" [style.transform]="'scaleX(' + progress() + ')'" aria-hidden="true"></div>
+<header class="bar" [class.scrolled]="scrolled()">
+  <div class="inner">
+    <a class="brand" href="#top">
+      <span class="mark" aria-hidden="true">G</span>
+      <span class="brand-name">{{ name }}</span>
+    </a>
 
-<header class="bar">
-  <a class="logo" href="#top" aria-label="Back to top">GK<span>.</span></a>
+    <nav aria-label="Sections">
+      @for (item of nav; track item.id) {
+        <a [href]="'#' + item.id" [class.on]="active() === item.id"
+           [attr.aria-current]="active() === item.id ? 'true' : null">{{ item.label }}</a>
+      }
+    </nav>
 
-  <nav aria-label="Sections">
-    @for (item of nav; track item.id) {
-      <a [href]="'#' + item.id" [class.on]="active() === item.id"
-         [attr.aria-current]="active() === item.id ? 'true' : null">{{ item.label }}</a>
-    }
-  </nav>
-
-  <a class="hire" href="#contact">Contact</a>
+    <a class="btn btn-dark btn-sm" href="#contact">Contact</a>
+  </div>
 </header>
 
 <main>
   <app-hero />
-  <app-about />
   <app-experience />
   <app-work />
+  <app-skills />
   <app-certificates />
   <app-contact />
 </main>
-
-<div class="grain" aria-hidden="true"></div>

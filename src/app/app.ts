@@ -1,36 +1,35 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { About } from './sections/about';
+import { profile } from './data/profile';
 import { Certificates } from './sections/certificates';
 import { Contact } from './sections/contact';
 import { Experience } from './sections/experience';
 import { Hero } from './sections/hero';
+import { Skills } from './sections/skills';
 import { Work } from './sections/work';
 
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Hero, About, Experience, Work, Certificates, Contact],
+  imports: [Hero, Experience, Work, Skills, Certificates, Contact],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
+  protected readonly name = profile.name;
   protected readonly nav = [
-    { id: 'about', label: 'About' },
     { id: 'experience', label: 'Experience' },
     { id: 'work', label: 'Work' },
+    { id: 'skills', label: 'Skills' },
     { id: 'certificates', label: 'Certificates' },
   ];
   protected readonly active = signal('');
-  protected readonly progress = signal(0);
+  protected readonly scrolled = signal(false);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      const onScroll = () => {
-        const max = document.documentElement.scrollHeight - innerHeight;
-        this.progress.set(max > 0 ? scrollY / max : 0);
-      };
+      const onScroll = () => this.scrolled.set(scrollY > 16);
       addEventListener('scroll', onScroll, { passive: true });
       onScroll();
 

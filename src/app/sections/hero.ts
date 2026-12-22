@@ -1,331 +1,269 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
-import { profile } from '../data/profile';
-import { Magnetic } from '../ui/motion';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { profile, stack } from '../data/profile';
+import { CountUp } from '../ui/motion';
+import { Reveal } from '../ui/reveal';
 
 @Component({
   selector: 'app-hero',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Magnetic],
-  host: { '(pointermove)': 'spot($event)' },
+  imports: [Reveal, CountUp],
   template: `
-    <section class="hero" id="top" aria-label="Introduction">
-      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="spotlight" aria-hidden="true"></div>
+    <section class="hero wrap" id="top" aria-labelledby="hero-name">
+      <div class="glow" aria-hidden="true"></div>
 
-      <div class="wrap">
-        <div class="top">
-          <p class="kicker"><span class="dot"></span>{{ p.title }} · {{ p.location }}</p>
-          <div class="portrait">
-            <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
-              <defs><path id="circle" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs>
-              <text><textPath href="#circle">ANGULAR ✦ SPRING BOOT ✦ DESIGN SYSTEMS ✦ MCP ✦ </textPath></text>
-            </svg>
-            <img [src]="p.photo" [alt]="'Portrait of ' + p.first + ' ' + p.last" width="354" height="347" fetchpriority="high" />
-          </div>
-        </div>
+      <div class="copy">
+        <p class="badge" appReveal>
+          <span class="dot"></span>{{ p.title }} · {{ p.location }}
+        </p>
 
-        <h1 [attr.aria-label]="p.first + ' ' + p.last">
-          <span class="line" aria-hidden="true">
-            @for (ch of first; track $index) {
-              <span class="ch" [style.--i]="$index">{{ ch }}</span>
-            }
-          </span>
-          <span class="line outline" aria-hidden="true">
-            @for (ch of last; track $index) {
-              <span class="ch" [style.--i]="$index + first.length">{{ ch }}</span>
-            }
-          </span>
+        <h1 id="hero-name">
+          @for (w of nameWords; track $index) {
+            <span class="word" [style.--d]="200 + $index * 120 + 'ms'">{{ w }}</span>
+          }
         </h1>
 
-        <div class="bottom">
-          <p class="builds">
-            I build
-            <span class="slot" aria-live="polite">
-              @for (w of [word()]; track w) {
-                <span class="word" animate.enter="word-in" animate.leave="word-out">{{ w }}</span>
-              }
-            </span>
-          </p>
+        <p class="intro" appReveal="450">{{ p.intro }}</p>
 
-          <a class="cta" href="#contact" appMagnetic>
-            <span>Let's talk</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
+        <div class="actions" appReveal="600">
+          <a class="btn btn-dark" [href]="'mailto:' + p.email">
+            Get in touch
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
           </a>
+          @for (l of p.links; track l.href) {
+            <a class="btn" [href]="l.href" target="_blank" rel="noopener">{{ l.label }}</a>
+          }
         </div>
-
       </div>
 
-      <a class="scroll-cue" href="#about" aria-label="Scroll to content"><span></span></a>
+      <figure class="portrait" appReveal="250">
+        <div class="frame">
+          <img [src]="p.photo" [alt]="'Portrait of ' + p.name" width="354" height="347" fetchpriority="high" />
+        </div>
+        <figcaption>
+          <span class="live"></span> Building with Angular & MCP
+        </figcaption>
+      </figure>
     </section>
+
+    <div class="wrap">
+      <div class="stats" appReveal>
+        @for (s of p.stats; track s.label) {
+          <div class="stat">
+            <strong><span [appCountUp]="s.value"></span>{{ s.suffix }}</strong>
+            <span>{{ s.label }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="marquee" aria-label="Technologies">
+      <div class="track">
+        @for (copy of [0, 1]; track copy) {
+          <ul [attr.aria-hidden]="copy === 1">
+            @for (s of stack; track s) { <li>{{ s }}</li> }
+          </ul>
+        }
+      </div>
+    </div>
   `,
   styles: `
-    :host { display: block; }
+    :host { display: block; overflow-x: clip; }
 
     .hero {
       position: relative;
-      min-height: 100svh;
       display: grid;
+      grid-template-columns: 1.4fr 1fr;
       align-items: center;
-      overflow: hidden;
-      isolation: isolate;
-      padding: 7rem 0 5rem;
+      gap: clamp(2rem, 6vw, 5rem);
+      padding-top: clamp(8rem, 18vh, 11rem);
+      padding-bottom: clamp(3rem, 6vw, 4.5rem);
     }
 
-    /* ---- background ---- */
-    .aurora {
+    .glow {
       position: absolute;
-      inset: 0;
-      z-index: -2;
-      filter: blur(70px) saturate(1.3);
-      opacity: 0.55;
-
-      i {
-        position: absolute;
-        border-radius: 50%;
-        animation: drift 18s ease-in-out infinite alternate;
-      }
-      i:nth-child(1) { width: 42vw; height: 42vw; left: -8vw; top: -10vw; background: var(--lime); opacity: 0.35; }
-      i:nth-child(2) { width: 36vw; height: 36vw; right: -6vw; top: 10vh; background: var(--orange); opacity: 0.35; animation-duration: 22s; animation-delay: -6s; }
-      i:nth-child(3) { width: 30vw; height: 30vw; left: 30vw; bottom: -14vw; background: var(--violet); opacity: 0.45; animation-duration: 26s; animation-delay: -12s; }
-    }
-
-    @keyframes drift {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(6vw, 4vh) scale(1.15); }
-      100% { transform: translate(-4vw, -3vh) scale(0.95); }
-    }
-
-    .spotlight {
-      position: absolute;
-      inset: 0;
+      inset: 0 -20% auto;
+      height: 700px;
       z-index: -1;
-      background: radial-gradient(500px circle at var(--x, 70%) var(--y, 30%), rgb(255 255 255 / 0.07), transparent 60%);
-      transition: background 0.1s;
+      pointer-events: none;
+      background:
+        radial-gradient(40% 50% at 75% 30%, var(--accent-soft), transparent 70%),
+        radial-gradient(30% 40% at 20% 10%, rgb(255 170 120 / 0.1), transparent 70%);
+      animation: breathe 10s ease-in-out infinite alternate;
     }
 
-    .wrap {
-      position: relative;
-      width: 100%;
-      max-width: var(--container);
-      margin: 0 auto;
-      padding-inline: var(--gutter);
-    }
+    @keyframes breathe { to { transform: translate3d(-3%, 2%, 0) scale(1.05); opacity: 0.8; } }
 
-    .top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    .kicker {
+    .badge {
       display: inline-flex;
       align-items: center;
-      gap: 0.6rem;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
+      gap: 0.55rem;
+      margin: 0 0 1.75rem;
+      padding: 0.35rem 0.8rem 0.35rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 0.82rem;
       color: var(--muted);
-      margin: 0;
-      animation: fade-up 0.8s var(--ease) 0.1s both;
+      box-shadow: var(--shadow);
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
+    .dot, .live {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--lime);
-      box-shadow: 0 0 12px var(--lime);
-      animation: blink 1.6s ease-in-out infinite;
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgb(34 197 94 / 0.5);
+      animation: ping 2.2s infinite;
     }
 
-    @keyframes blink { 50% { opacity: 0.3; } }
+    @keyframes ping { 70%, 100% { box-shadow: 0 0 0 7px rgb(34 197 94 / 0); } }
 
-    /* ---- name ---- */
     h1 {
       margin: 0;
-      font-family: var(--font-name);
+      font-family: var(--font-serif);
       font-weight: 400;
-      line-height: 0.88;
-      letter-spacing: -0.01em;
-      text-transform: uppercase;
+      font-size: clamp(3.4rem, 8.4vw, 6.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
     }
 
-    .line {
-      display: block;
-      overflow: hidden;
-      white-space: nowrap;
-      padding-top: 0.04em;
-      font-size: min(17vw, 13.5rem);
-
-      &.outline {
-        color: transparent;
-        -webkit-text-stroke: 2px var(--text);
-      }
-    }
-
-    .ch {
+    .word {
       display: inline-block;
-      animation: rise 1s var(--ease) both;
-      animation-delay: calc(0.25s + var(--i) * 0.045s);
-      transition: color 0.3s, transform 0.3s var(--ease);
+      margin-right: 0.22em;
+      animation: word 1.2s var(--ease) var(--d) both;
 
-      &:hover { color: var(--lime); transform: translateY(-0.06em) rotate(-4deg); -webkit-text-stroke-color: var(--lime); }
+      &:last-child { font-style: italic; color: var(--muted); }
     }
 
-    @keyframes rise {
-      from { transform: translateY(110%) rotate(8deg); opacity: 0; }
+    @keyframes word {
+      from { opacity: 0; filter: blur(12px); transform: translateY(30%); }
     }
 
-    @keyframes fade-up {
-      from { transform: translateY(16px); opacity: 0; }
+    .intro {
+      max-width: 30rem;
+      margin: 1.75rem 0 2.25rem;
+      font-size: 1.15rem;
+      color: var(--muted);
+      text-wrap: pretty;
     }
 
-    /* ---- rotating line + CTA ---- */
-    .bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1.5rem;
-      margin-top: 2.5rem;
-      animation: fade-up 0.9s var(--ease) 1.1s both;
-    }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
-    .builds {
-      margin: 0;
-      font-size: clamp(1.3rem, 2.6vw, 2.1rem);
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: baseline;
-      gap: 0.4em;
-      flex-wrap: wrap;
-    }
+    /* Portrait with a slowly rotating gradient border. */
+    .portrait { margin: 0; justify-self: end; width: min(100%, 340px); }
 
-    .slot {
+    .frame {
       position: relative;
-      display: inline-grid;
+      aspect-ratio: 4 / 5;
+      padding: 2px;
+      border-radius: 1.75rem;
       overflow: hidden;
-      height: 1.25em;
-      color: var(--lime);
-      font-family: var(--font-display);
-      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      isolation: isolate;
 
-      > .word { grid-area: 1 / 1; white-space: nowrap; }
-    }
+      &::before {
+        content: '';
+        position: absolute;
+        inset: -50%;
+        z-index: -1;
+        background: conic-gradient(from 0deg, transparent 0 60%, var(--accent) 75%, #ffb27a 85%, transparent 95%);
+        animation: spin 6s linear infinite;
+      }
 
-    .word-in { animation: word-in 0.55s var(--ease) both; }
-    .word-out { animation: word-out 0.45s var(--ease) both; }
-    @keyframes word-in { from { transform: translateY(100%); opacity: 0; } }
-    @keyframes word-out { to { transform: translateY(-100%); opacity: 0; } }
-
-    .cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 1.1rem 1.6rem;
-      border-radius: 999px;
-      background: var(--lime);
-      color: #0a0a0a;
-      font-weight: 700;
-      font-size: 1.05rem;
-
-      svg { width: 1.2rem; height: 1.2rem; transition: transform 0.3s var(--ease); }
-      &:hover svg { transform: rotate(45deg); }
-    }
-
-    /* ---- portrait ---- */
-    .portrait {
-      position: relative;
-      flex: none;
-      width: clamp(7.5rem, 12vw, 10.5rem);
-      aspect-ratio: 1;
-      animation: pop-in 1.1s var(--ease) 0.7s both;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 2px;
+        z-index: -1;
+        border-radius: calc(1.75rem - 2px);
+        background: var(--border);
+      }
 
       img {
-        position: absolute;
-        inset: 16%;
-        width: 68%;
-        height: 68%;
+        width: 100%;
+        height: 100%;
         object-fit: cover;
-        border-radius: 50%;
-        filter: grayscale(1) contrast(1.05);
-        transition: filter 0.5s;
+        object-position: 50% 30%;
+        border-radius: calc(1.75rem - 2px);
+        transition: transform 1.2s var(--ease);
       }
-      &:hover img { filter: none; }
-    }
 
-    .ring {
-      width: 100%;
-      height: 100%;
-      animation: spin 18s linear infinite;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      letter-spacing: 3px;
-      fill: var(--text);
+      &:hover img { transform: scale(1.04); }
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes pop-in { from { transform: scale(0.6) rotate(-30deg); opacity: 0; } }
 
-    .scroll-cue {
-      position: absolute;
-      left: 50%;
-      bottom: 1.75rem;
-      width: 26px;
-      height: 42px;
-      margin-left: -13px;
-      border: 1.5px solid var(--muted);
-      border-radius: 99px;
-      animation: fade-up 1s var(--ease) 1.6s both;
-
-      span {
-        position: absolute;
-        left: 50%;
-        top: 8px;
-        width: 4px;
-        height: 8px;
-        margin-left: -2px;
-        border-radius: 4px;
-        background: var(--lime);
-        animation: wheel 1.8s var(--ease) infinite;
-      }
+    figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
-    @keyframes wheel { to { transform: translateY(14px); opacity: 0; } }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-block: 1px solid var(--border);
+    }
 
-    @media (max-width: 760px) {
-      .hero { align-items: start; padding-top: 6rem; }
-      .top { flex-direction: column-reverse; align-items: start; gap: 1.25rem; margin-bottom: 1.5rem; }
-      .cta { width: 100%; justify-content: center; }
+    .stat {
+      padding: 1.75rem 0;
+
+      & + & { padding-left: 2rem; border-left: 1px solid var(--border); }
+
+      strong {
+        display: block;
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: clamp(2.4rem, 5vw, 3.4rem);
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+
+      > span { font-size: 0.88rem; color: var(--muted); }
+    }
+
+    .marquee {
+      margin-top: clamp(2.5rem, 5vw, 3.5rem);
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+    }
+
+    .track {
+      display: flex;
+      width: max-content;
+      animation: slide 45s linear infinite;
+    }
+
+    ul { display: flex; margin: 0; padding: 0; list-style: none; }
+
+    li {
+      padding: 0 1.75rem;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--faint);
+      white-space: nowrap;
+      transition: color 0.2s;
+
+      &:hover { color: var(--text); }
+    }
+
+    @keyframes slide { to { transform: translateX(-50%); } }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding-top: 7rem; }
+      .portrait { order: -1; justify-self: start; width: 9rem; figcaption { display: none; } }
+      .frame { border-radius: 1.25rem; img { border-radius: calc(1.25rem - 2px); } &::after { border-radius: calc(1.25rem - 2px); } }
+      .stat + .stat { padding-left: 1rem; }
+      .stat > span { font-size: 0.78rem; }
     }
   `,
 })
 export class Hero {
   protected readonly p = profile;
-  protected readonly first = [...profile.first];
-  protected readonly last = [...profile.last];
-  protected readonly word = signal(profile.builds[0]);
-  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-    afterNextRender(() => {
-      let i = 0;
-      const id = setInterval(() => {
-        i = (i + 1) % profile.builds.length;
-        this.word.set(profile.builds[i]);
-      }, 2400);
-      destroyRef.onDestroy(() => clearInterval(id));
-    });
-  }
-
-  protected spot(e: PointerEvent): void {
-    const r = this.el.getBoundingClientRect();
-    this.el.style.setProperty('--x', `${e.clientX - r.left}px`);
-    this.el.style.setProperty('--y', `${e.clientY - r.top}px`);
-  }
+  protected readonly stack = stack;
+  protected readonly nameWords = profile.name.split(' ');
 }

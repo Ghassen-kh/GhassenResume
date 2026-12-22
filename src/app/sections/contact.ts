@@ -1,140 +1,104 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { profile } from '../data/profile';
-import { Magnetic } from '../ui/motion';
+import { Spotlight } from '../ui/motion';
 import { Reveal } from '../ui/reveal';
 
 @Component({
   selector: 'app-contact',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Magnetic, Reveal],
+  imports: [Reveal, Spotlight],
   template: `
-    <section class="contact" id="contact" aria-labelledby="contact-title">
-      <div class="big" aria-hidden="true">
-        <div class="run">
-          @for (n of [0, 1, 2, 3]; track n) { <span>Let's talk <i>✦</i></span> }
-        </div>
-      </div>
+    <section class="section wrap" id="contact" aria-labelledby="contact-title">
+      <div class="card" appSpotlight appReveal>
+        <div class="orbit" aria-hidden="true"><i></i><i></i><i></i></div>
 
-      <div class="wrap inner">
-        <h2 id="contact-title" class="sr-only">Contact</h2>
+        <span class="label">Contact</span>
+        <h2 class="title" id="contact-title">Let's build something <em>together</em></h2>
 
-        <a class="orb" [href]="'mailto:' + p.email" appMagnetic appReveal>
-          <span>Say<br />hello</span>
-        </a>
-
-        <div class="side" appReveal="150">
-          <button type="button" class="email" (click)="copy()">
+        <div class="actions">
+          <a class="btn btn-dark" [href]="'mailto:' + p.email">
             {{ p.email }}
-            <em>{{ copied() ? 'copied ✓' : 'click to copy' }}</em>
-          </button>
-          <ul>
-            @for (l of p.links; track l.href) {
-              <li><a [href]="l.href" target="_blank" rel="noopener">{{ l.label }} <span aria-hidden="true">↗</span></a></li>
-            }
-          </ul>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
+          </a>
+          <button type="button" class="btn" (click)="copy()">{{ copied() ? 'Copied ✓' : 'Copy email' }}</button>
         </div>
-      </div>
 
-      <footer class="wrap foot">
-        <span>© {{ year }} {{ p.first }} {{ p.last }}</span>
-        <span>{{ p.location }}</span>
-      </footer>
+        <ul class="links">
+          @for (l of p.links; track l.href) {
+            <li><a [href]="l.href" target="_blank" rel="noopener">{{ l.label }} ↗</a></li>
+          }
+        </ul>
+      </div>
     </section>
+
+    <footer class="wrap foot">
+      <span>© {{ year }} {{ p.name }}</span>
+      <span>{{ p.location }}</span>
+    </footer>
   `,
   styles: `
-    .contact { padding-top: clamp(5rem, 10vw, 8rem); overflow: hidden; }
+    .card {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      padding: clamp(2.5rem, 7vw, 5rem);
+      border-radius: 2rem;
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(500px circle at var(--mx, 80%) var(--my, 0%), var(--accent-soft), transparent 60%),
+        var(--surface);
+      text-align: center;
 
-    .big { overflow: hidden; }
-
-    .run {
-      display: flex;
-      width: max-content;
-      animation: run 22s linear infinite;
-
-      span {
-        font-family: var(--font-name);
-        font-weight: 400;
-        font-size: clamp(5rem, 18vw, 16rem);
-        line-height: 1;
-        letter-spacing: -0.01em;
-        text-transform: uppercase;
-        white-space: nowrap;
-        padding-right: 0.3em;
-      }
-
-      span:nth-child(even) { color: transparent; -webkit-text-stroke: 1.5px var(--text); }
-      i { font-style: normal; color: var(--lime); font-size: 0.4em; vertical-align: middle; }
+      .title { max-width: 16ch; margin: 0.75rem auto 2.25rem; font-size: clamp(2.4rem, 6vw, 4.4rem); }
     }
 
-    @keyframes run { to { transform: translateX(-50%); } }
-
-    .inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 3rem;
-      padding-block: clamp(3rem, 6vw, 5rem);
-    }
-
-    .orb {
+    /* Concentric rings drifting outward behind the content. */
+    .orbit {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
       display: grid;
       place-items: center;
-      width: clamp(10rem, 18vw, 13rem);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: var(--lime);
-      color: #0a0a0a;
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: 1.6rem;
-      line-height: 1;
-      text-align: center;
-      text-transform: uppercase;
-      box-shadow: 0 0 0 0 color-mix(in oklab, var(--lime) 50%, transparent);
-      animation: ping 2.8s ease-out infinite;
+      pointer-events: none;
 
-      &:hover { animation: none; }
+      i {
+        grid-area: 1 / 1;
+        width: 30rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        animation: ripple 9s linear infinite;
+        opacity: 0;
+      }
+      i:nth-child(2) { animation-delay: -3s; }
+      i:nth-child(3) { animation-delay: -6s; }
     }
 
-    @keyframes ping { 70%, 100% { box-shadow: 0 0 0 28px transparent; } }
-
-    .side { display: grid; gap: 1.5rem; justify-items: end; }
-
-    .email {
-      all: unset;
-      cursor: pointer;
-      text-align: right;
-      font-size: clamp(1.2rem, 2.6vw, 2rem);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      background: linear-gradient(var(--lime), var(--lime)) 0 100% / 0 2px no-repeat;
-      transition: background-size 0.5s var(--ease);
-
-      &:hover, &:focus-visible { background-size: 100% 2px; }
-      em { display: block; font-style: normal; font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); font-weight: 400; margin-top: 0.3rem; }
+    @keyframes ripple {
+      0% { transform: scale(0.3); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: scale(2.2); opacity: 0; }
     }
 
-    ul { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
-    ul a { color: var(--muted); font-weight: 500; transition: color 0.2s; span { display: inline-block; transition: transform 0.3s var(--ease); } }
-    ul a:hover { color: var(--text); span { transform: translate(3px, -3px); } }
+    .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.6rem; }
+
+    .links {
+      display: flex;
+      justify-content: center;
+      gap: 1.75rem;
+      margin: 2rem 0 0;
+      padding: 0;
+      list-style: none;
+
+      a { color: var(--muted); font-size: 0.92rem; transition: color 0.2s; &:hover { color: var(--text); } }
+    }
 
     .foot {
       display: flex;
       justify-content: space-between;
-      padding-block: 1.5rem 2rem;
-      border-top: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-
-    @media (max-width: 640px) {
-      .inner { justify-content: center; }
-      .side { justify-items: center; }
-      .email { text-align: center; }
+      padding-block: 0 2.5rem;
+      font-size: 0.82rem;
+      color: var(--faint);
     }
   `,
 })

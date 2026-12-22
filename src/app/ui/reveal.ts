@@ -1,6 +1,6 @@
 import { afterNextRender, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
 
-/** Fades an element in the first time it scrolls into view. Motion is disabled in CSS for reduced-motion users. */
+/** Fades and un-blurs an element the first time it scrolls into view. Disabled in CSS for reduced motion. */
 @Directive({
   selector: '[appReveal]',
   host: { class: 'reveal', '[style.--reveal-delay]': 'delay() + "ms"' },
@@ -13,19 +13,17 @@ export class Reveal {
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      const observer = new IntersectionObserver(
+      const io = new IntersectionObserver(
         (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              el.classList.add('is-visible');
-              observer.disconnect();
-            }
+          if (entries.some((e) => e.isIntersecting)) {
+            el.classList.add('is-visible');
+            io.disconnect();
           }
         },
-        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        { rootMargin: '0px 0px -10% 0px', threshold: 0.05 },
       );
-      observer.observe(el);
-      destroyRef.onDestroy(() => observer.disconnect());
+      io.observe(el);
+      destroyRef.onDestroy(() => io.disconnect());
     });
   }
 }
